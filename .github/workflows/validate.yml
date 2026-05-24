@@ -1,0 +1,25 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell syntax
+        run: find scripts -name "*.sh" -print0 | xargs -0 -n1 bash -n
+      - name: Install YAML parser
+        run: python -m pip install pyyaml
+      - name: Check YAML parse
+        run: |
+          python - <<'PY'
+          import pathlib, yaml
+          for path in pathlib.Path("manifests").rglob("*.yaml"):
+              docs = list(yaml.safe_load_all(path.read_text()))
+              assert docs, path
+              print(f"OK {path}")
+          PY

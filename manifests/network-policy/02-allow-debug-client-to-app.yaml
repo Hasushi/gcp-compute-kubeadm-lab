@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-debug-client-to-hello-k8s
+  namespace: lesson-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: hello-k8s
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: debug-client
+      ports:
+        - protocol: TCP
+          port: 8080
